@@ -8,9 +8,15 @@ import '../../../../core/utils/app_color.dart';
 import '../../../../core/utils/style_manager.dart';
 
 class BundleOfferCard extends StatelessWidget {
-  const BundleOfferCard({super.key, required this.bundleOffer, this.onDelete});
+  const BundleOfferCard({
+    super.key,
+    required this.bundleOffer,
+    this.onEdit,
+    this.onDelete,
+  });
 
   final BundleOfferEntity bundleOffer;
+  final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
   @override
@@ -140,33 +146,45 @@ class BundleOfferCard extends StatelessWidget {
             ).copyWith(color: AppColor.textPrimary, height: 1.3),
           ),
         ),
-        if (onDelete != null) ...[
+        if (onEdit != null) ...[
           const SizedBox(width: 12),
-          _buildDeleteButton(),
+          _buildActionButton(
+            icon: Icons.edit_outlined,
+            color: AppColor.mainColor,
+            onTap: onEdit!,
+          ),
+        ],
+        if (onDelete != null) ...[
+          const SizedBox(width: 8),
+          _buildActionButton(
+            icon: Icons.delete_outline_rounded,
+            color: AppColor.red,
+            onTap: onDelete!,
+          ),
         ],
       ],
     );
   }
 
-  Widget _buildDeleteButton() {
+  Widget _buildActionButton({
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onDelete,
+        onTap: onTap,
         borderRadius: BorderRadius.circular(11),
         child: Container(
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: AppColor.red.withOpacity(.07),
+            color: color.withOpacity(.07),
             borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: AppColor.red.withOpacity(.14)),
+            border: Border.all(color: color.withOpacity(.14)),
           ),
-          child: Icon(
-            Icons.delete_outline_rounded,
-            size: 19,
-            color: AppColor.red,
-          ),
+          child: Icon(icon, size: 19, color: color),
         ),
       ),
     );
@@ -246,7 +264,7 @@ class BundleOfferCard extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        if (onDelete != null)
+        if (onEdit != null || onDelete != null)
           Text(
             'إدارة العرض',
             style: StyleManager.font12Weight500(
@@ -282,18 +300,18 @@ class BundleOfferCard extends StatelessWidget {
       alignment: Alignment.center,
       child: loading
           ? SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(
-                color: AppColor.mainColor,
-                strokeWidth: 2,
-              ),
-            )
+        width: 24,
+        height: 24,
+        child: CircularProgressIndicator(
+          color: AppColor.mainColor,
+          strokeWidth: 2,
+        ),
+      )
           : Icon(
-              Icons.fastfood_rounded,
-              size: 42,
-              color: AppColor.mainColor.withOpacity(.7),
-            ),
+        Icons.fastfood_rounded,
+        size: 42,
+        color: AppColor.mainColor.withOpacity(.7),
+      ),
     );
   }
 }

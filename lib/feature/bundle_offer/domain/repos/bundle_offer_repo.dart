@@ -11,4 +11,6 @@ abstract class BundleOfferRepo {
 
   Future<void> deleteCollection(String collectionName);
 
+  Future<Either<Failure, void>> updateBundleOffer(BundleOfferEntity offer);
+
 }

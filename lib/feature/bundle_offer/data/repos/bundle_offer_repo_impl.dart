@@ -14,8 +14,8 @@ class BundleOfferRepoImpl implements BundleOfferRepo {
 
   @override
   Future<Either<Failure, String>> addBundleOffer(
-    BundleOfferEntity offer,
-  ) async {
+      BundleOfferEntity offer,
+      ) async {
     try {
       final docRef = await _databaseServices.addData(
         path: 'bundle_offers',
@@ -48,10 +48,32 @@ class BundleOfferRepoImpl implements BundleOfferRepo {
   }
 
   @override
+  Future<Either<Failure, void>> updateBundleOffer(
+      BundleOfferEntity offer,
+      ) async {
+    try {
+      final model = BundleOfferModel.fromEntity(offer);
+
+      await _databaseServices.updateData(
+        path: 'bundle_offers',
+        docId: offer.id!,
+        data: model.toJson(),
+      );
+
+      // السطر اللي كان ناقص: بيعرّف الماركت إن العروض اتغيرت
+      await _increaseBundleOffersVersion();
+
+      return const Right(null);
+    } on Exception catch (e) {
+      return Left(ServerFailure(errMessage: e.toString()));
+    }
+  }
+
+  @override
   Stream<Either<Failure, List<BundleOfferEntity>>> getBundleOffers() async* {
     try {
       await for (var (data as List<Map<String, dynamic>>)
-          in _databaseServices.getStreamData(path: 'bundle_offers')) {
+      in _databaseServices.getStreamData(path: 'bundle_offers')) {
         final offers = data
             .map((e) => BundleOfferModel.fromJson(e).toEntity())
             .toList();
